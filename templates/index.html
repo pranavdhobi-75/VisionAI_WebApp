@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d1c">
+  <title>VisionAI — Image Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#090d1c; --panel:#11182b; --panel2:#151e34; --line:rgba(163,180,220,.13);
+      --text:#f4f7ff; --muted:#9aa8c4; --purple:#8b7cff; --cyan:#55d6e8;
+      --green:#50dfb0; --danger:#ff8295;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; color:var(--text);
+      font-family:'DM Sans',sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(107,86,255,.19), transparent 34%),
+        radial-gradient(ellipse at 95% 20%, rgba(48,198,218,.12), transparent 30%),
+        var(--bg);
+    }
+    button,input { font:inherit; }
+    .shell { width:min(1180px, calc(100% - 40px)); margin:auto; }
+    nav { height:82px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:12px; font:700 20px 'Space Grotesk',sans-serif; letter-spacing:-.5px; }
+    .brand-mark { width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#8b7cff,#4bc9df);box-shadow:0 7px 25px #6c65ff44; }
+    .brand-mark svg { width:22px;height:22px; }
+    .brand span { color:#a99eff; }
+    .nav-right { display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px; }
+    .status-dot { width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green); }
+    .pill { padding:8px 12px;border:1px solid var(--line);border-radius:30px;background:#ffffff06; }
+    .hero { padding:58px 0 34px; text-align:center; }
+    .eyebrow { display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #8b7cff40;border-radius:30px;background:#8b7cff12;color:#b9b0ff;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase; }
+    .eyebrow i { width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan); }
+    h1 { margin:18px 0 12px;font:700 clamp(36px,6vw,62px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-2.6px; }
+    h1 .gradient { background:linear-gradient(100deg,#a89aff 10%,#67d9ed 90%);-webkit-background-clip:text;background-clip:text;color:transparent; }
+    .hero p { max-width:620px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.7; }
+    .workspace { display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px;align-items:stretch;margin:22px 0 30px; }
+    .card { border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#151d32eF,#101729f2);box-shadow:0 18px 55px #00000025;overflow:hidden; }
+    .card-head { display:flex;justify-content:space-between;align-items:center;padding:22px 24px 16px; }
+    .card-title { font:600 17px 'Space Grotesk',sans-serif; }
+    .step { color:#a99eff;font-size:11px;font-weight:700;letter-spacing:1px; }
+    .upload-area { margin:0 22px 22px;min-height:330px;border:1.5px dashed #7774c980;border-radius:17px;background:linear-gradient(145deg,#8b7cff0c,#55d6e807);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;transition:.2s;cursor:pointer;position:relative; }
+    .upload-area.dragover { border-color:var(--cyan);background:#55d6e814;transform:scale(.995); }
+    .upload-icon { width:76px;height:76px;border-radius:23px;display:grid;place-items:center;background:linear-gradient(145deg,#8b7cff25,#55d6e820);border:1px solid #a99eff38;margin-bottom:20px; }
+    .upload-icon svg { width:34px;height:34px;color:#b8adff; }
+    .upload-area h3 { margin:0 0 8px;font:600 20px 'Space Grotesk',sans-serif; }
+    .upload-area p { margin:0;color:var(--muted);font-size:13px;line-height:1.6; }
+    .browse { display:inline-block;margin-top:20px;padding:11px 19px;border-radius:10px;color:#fff;background:linear-gradient(100deg,#7668ef,#4f9edb);font-weight:700;font-size:13px;box-shadow:0 8px 25px #7165ee40; }
+    .formats { margin-top:16px;color:#71809f;font-size:11px; }
+    #fileInput { display:none; }
+    .preview-wrap { display:none;width:100%; }
+    .preview-wrap img { max-width:100%;max-height:230px;object-fit:contain;border-radius:12px;box-shadow:0 10px 35px #0006; }
+    .file-name { margin-top:13px;color:#dce5ff;font-size:13px;word-break:break-word; }
+    .actions { display:flex;gap:10px;margin:0 22px 22px; }
+    .btn { border:0;border-radius:11px;padding:13px 17px;font-weight:700;cursor:pointer;transition:.18s; }
+    .btn-primary { flex:1;color:white;background:linear-gradient(100deg,#7668ef,#4f9edb);box-shadow:0 8px 22px #7165ee35; }
+    .btn-primary:hover { transform:translateY(-2px);filter:brightness(1.08); }
+    .btn-primary:disabled { opacity:.45;cursor:not-allowed;transform:none; }
+    .btn-ghost { color:#c0cbe4;background:#ffffff09;border:1px solid var(--line); }
+    .btn-ghost:hover { background:#ffffff12; }
+    .result-card { min-height:100%; }
+    .empty-state { min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px; }
+    .empty-art { width:100px;height:100px;border-radius:30px;display:grid;place-items:center;background:linear-gradient(145deg,#8b7cff18,#55d6e812);border:1px solid var(--line);margin-bottom:20px; }
+    .empty-art svg { width:48px;height:48px;color:#8279d7; }
+    .empty-state h3 { margin:0 0 8px;font:600 19px 'Space Grotesk',sans-serif; }
+    .empty-state p { max-width:270px;margin:0;color:var(--muted);font-size:13px;line-height:1.65; }
+    .result-content { padding:0 23px 24px; }
+    .result-image-box { height:190px;border-radius:14px;background:#080d1b;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line); }
+    .result-image-box img { max-width:100%;max-height:100%;object-fit:contain; }
+    .top-result { margin:19px 0 16px;padding:17px;border:1px solid #50dfb033;border-radius:14px;background:linear-gradient(110deg,#50dfb012,#55d6e808); }
+    .top-label { color:var(--green);font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase; }
+    .top-name { margin:7px 0 4px;font:700 23px 'Space Grotesk',sans-serif; }
+    .top-score { color:#b8c6dc;font-size:12px; }
+    .section-label { display:flex;justify-content:space-between;color:#a9b6d0;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:20px 0 13px; }
+    .prediction { margin-bottom:14px; }
+    .prediction-line { display:flex;justify-content:space-between;gap:10px;margin-bottom:7px;font-size:13px; }
+    .prediction-line strong { font-weight:600; }
+    .prediction-line span { color:#aebbd3;font-variant-numeric:tabular-nums; }
+    .bar { height:7px;border-radius:20px;background:#ffffff12;overflow:hidden; }
+    .bar-fill { height:100%;border-radius:20px;background:linear-gradient(90deg,#8b7cff,#55d6e8); }
+    .error { margin:0 22px 20px;padding:13px 15px;border-radius:11px;background:#ff829515;border:1px solid #ff829540;color:#ffacb9;font-size:13px; }
+    .info-row { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 58px; }
+    .info { padding:17px;border:1px solid var(--line);border-radius:15px;background:#ffffff05; }
+    .info strong { display:block;margin-bottom:5px;font:600 14px 'Space Grotesk',sans-serif; }
+    .info span { color:var(--muted);font-size:12px;line-height:1.5; }
+    footer { border-top:1px solid var(--line);padding:24px 0 32px;color:#71809f;font-size:12px;text-align:center; }
+    footer b { color:#a99eff;font-weight:600; }
+    .loading { display:none;align-items:center;justify-content:center;gap:9px;color:#c4caff;font-size:13px;margin:0 0 20px; }
+    .spinner { width:15px;height:15px;border:2px solid #ffffff30;border-top-color:var(--cyan);border-radius:50%;animation:spin .7s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @media(max-width:800px) { .workspace { grid-template-columns:1fr; } .empty-state { min-height:260px; } .hero { padding-top:42px; } }
+    @media(max-width:520px) { .shell { width:min(100% - 24px,1180px); } nav { height:68px; } .nav-right .pill { display:none; } .hero p { font-size:14px; } .card-head { padding:18px 18px 14px; } .upload-area { margin:0 14px 15px;min-height:290px; } .actions { margin:0 14px 16px; } .info-row { grid-template-columns:1fr;margin-bottom:35px; } .result-content { padding:0 15px 18px; } }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <nav>
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H9l1.4-2h3.2L15 5h2.5A2.5 2.5 0 0 1 20 7.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="4"/></svg>
+      </div>
+      Vision<span>AI</span>
+    </div>
+    <div class="nav-right"><span class="status-dot"></span><span>AI engine ready</span><span class="pill">RESNET18 · IMAGENET</span></div>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow"><i></i> Intelligent image recognition</div>
+    <h1>Give your images<br><span class="gradient">a second look.</span></h1>
+    <p>Upload any image and let our computer vision model identify what it sees. Fast predictions, clear confidence scores, zero training required.</p>
+  </section>
+
+  <form id="classifyForm" method="POST" enctype="multipart/form-data">
+    <div class="workspace">
+      <section class="card">
+        <div class="card-head"><div class="card-title">Upload image</div><div class="step">01 / INPUT</div></div>
+        <label class="upload-area" id="dropArea" for="fileInput">
+          <div class="upload-icon" id="uploadIcon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg>
+          </div>
+          <div id="uploadText">
+            <h3>Drop your image here</h3>
+            <p>Drag and drop a file, or browse from your device<br>We'll take it from there.</p>
+            <span class="browse">Choose image</span>
+            <div class="formats">JPG · JPEG · PNG · WEBP &nbsp;|&nbsp; MAX 10 MB</div>
+          </div>
+          <div class="preview-wrap" id="previewWrap">
+            <img id="previewImage" alt="Selected image preview">
+            <div class="file-name" id="fileName"></div>
+            <span class="browse">Change image</span>
+          </div>
+          <input id="fileInput" type="file" name="image" accept=".jpg,.jpeg,.png,.webp" required>
+        </label>
+        <div class="loading" id="loading"><span class="spinner"></span> Analyzing image with ResNet18…</div>
+        <div class="actions">
+          <button class="btn btn-primary" id="submitBtn" type="submit" disabled>Analyze image <span aria-hidden="true">↗</span></button>
+          <button class="btn btn-ghost" type="button" id="clearBtn">Clear</button>
+        </div>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+      </section>
+
+      <section class="card result-card">
+        <div class="card-head"><div class="card-title">Analysis results</div><div class="step">02 / OUTPUT</div></div>
+        {% if result %}
+        <div class="result-content">
+          <div class="result-image-box"><img src="{{ result.image_url }}" alt="Classified upload"></div>
+          <div class="top-result">
+            <div class="top-label">✦ Best match</div>
+            <div class="top-name">{{ result.predictions[0].label|replace('_', ' ')|title }}</div>
+            <div class="top-score">{{ result.predictions[0].confidence }}% model confidence score</div>
+          </div>
+          <div class="section-label"><span>Top 3 predictions</span><span>Confidence</span></div>
+          {% for item in result.predictions %}
+          <div class="prediction">
+            <div class="prediction-line"><strong>{{ loop.index }}. {{ item.label|replace('_', ' ')|title }}</strong><span>{{ item.confidence }}%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:{{ item.confidence }}%"></div></div>
+          </div>
+          {% endfor %}
+          <p class="note" style="color:#8f9db7;font-size:11px;line-height:1.6;margin:18px 0 0">Scores show the model's relative predictions across ImageNet categories. They are not a guarantee of correctness.</p>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-art">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="9" width="34" height="30" rx="5"/><circle cx="18" cy="19" r="3"/><path d="m9 33 10-9 7 6 5-4 8 7"/></svg>
+          </div>
+          <h3>Your results will appear here</h3>
+          <p>Choose an image and click analyze. Your top predictions and confidence scores will show up in this panel.</p>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+  </form>
+
+  <section class="info-row">
+    <div class="info"><strong>01 &nbsp; Upload</strong><span>Choose a photo from your device or drag it into the upload area.</span></div>
+    <div class="info"><strong>02 &nbsp; Analyze</strong><span>ResNet18 processes the image and scores 1,000 ImageNet classes.</span></div>
+    <div class="info"><strong>03 &nbsp; Discover</strong><span>Compare the three most likely labels with their confidence scores.</span></div>
+  </section>
+  <footer>Built with <b>Python · Flask · PyTorch · Torchvision</b> &nbsp;|&nbsp; VisionAI Image Classifier</footer>
+</div>
+<script>
+  const input = document.getElementById('fileInput');
+  const drop = document.getElementById('dropArea');
+  const previewWrap = document.getElementById('previewWrap');
+  const preview = document.getElementById('previewImage');
+  const uploadText = document.getElementById('uploadText');
+  const fileName = document.getElementById('fileName');
+  const submit = document.getElementById('submitBtn');
+  const clear = document.getElementById('clearBtn');
+  const form = document.getElementById('classifyForm');
+  const loading = document.getElementById('loading');
+
+  function showFile(file) {
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      alert('Please select a JPG, PNG, or WEBP image.');
+      input.value = '';
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      alert('Please choose an image smaller than 10 MB.');
+      input.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      preview.src = e.target.result;
+      fileName.textContent = file.name;
+      uploadText.style.display = 'none';
+      previewWrap.style.display = 'block';
+      submit.disabled = false;
+    };
+    reader.readAsDataURL(file);
+  }
+  input.addEventListener('change', () => showFile(input.files[0]));
+  ['dragenter','dragover'].forEach(evt => drop.addEventListener(evt, e => {
+    e.preventDefault(); drop.classList.add('dragover');
+  }));
+  ['dragleave','drop'].forEach(evt => drop.addEventListener(evt, e => {
+    e.preventDefault(); drop.classList.remove('dragover');
+  }));
+  drop.addEventListener('drop', e => {
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      input.files = transfer.files;
+      showFile(file);
+    }
+  });
+  clear.addEventListener('click', () => {
+    input.value = '';
+    preview.src = '';
+    previewWrap.style.display = 'none';
+    uploadText.style.display = 'block';
+    submit.disabled = true;
+  });
+  form.addEventListener('submit', () => {
+    if (input.files.length) {
+      submit.disabled = true;
+      submit.textContent = 'Analyzing…';
+      loading.style.display = 'flex';
+    }
+  });
+</script>
+</body>
+</html>
